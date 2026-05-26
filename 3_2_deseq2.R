@@ -32,3 +32,23 @@ results_df$GeneID <- rownames(results_df)
 #https://4va.github.io/biodatasci/r-rnaseq-airway.html
 #https://stackoverflow.com/questions/53047906/rewrite-a-base-r-function-with-dplyr-utilizing-filter-instead-of
 significant <- results_df[!is.na(results_df$padj) & results_df$padj < 0.01, ]
+
+upregulated <- significant[significant$log2FoldChange > 0, ]
+
+downregulated <- significant[significant$log2FoldChange < 0, ]
+
+#PCA plot
+#https://github.com/thelovelab/DESeq2/blob/devel/man/plotPCA.Rd
+#https://hbctraining.github.io/DGE_workshop/lessons/03_DGE_QC_analysis.html
+reverselog <- rlog(dds, blind = FALSE)
+plotPCA(reverselog, intgroup = "condition")
+
+#MA plot
+#https://rdrr.io/bioc/DESeq2/man/plotMA.html
+plotMA(res, main = "Mutant Gene X vs wild-type", ylim = c(-5, 5))
+
+#Volcano plot
+#https://notchbio.app/blog/how-to-make-volcano-plots-ma-plots-rna-seq-r
+volcano_plot_df <- results_df[!is.na(results_df$padj) & !is.na(results_df$log2FoldChange), ]
+volcano_plot_df$significant <- ifelse(volcano_df$padj < 0.01, "Significant", "Not significant")
+ggplot(volcano_plot_df, aes(x = log2FoldChange, y = -log10(padj), colour = significant)) + geom_point(alpha = 0.7) + theme_minimal() + labs(title = "Mutant Gene X vs wild-type", x = "log2-fold change", y = "-log10 adjusted p-value", colour = "DE status")
